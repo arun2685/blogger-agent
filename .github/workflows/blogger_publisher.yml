@@ -22,6 +22,10 @@ on:
         description: 'arg'
         required: false
         default: ''
+      event:
+        description: 'event'
+        required: false
+        default: ''
 
 concurrency:
   group: main
@@ -33,6 +37,7 @@ jobs:
       github.event_name != 'workflow_dispatch'
       || github.event.inputs.force == 'true'
       || (github.event.inputs.mode != '' && github.event.inputs.mode != 'run')
+      || github.event.inputs.event != ''
       || endsWith(format('{0}', github.run_number), '00')
       || endsWith(format('{0}', github.run_number), '04')
       || endsWith(format('{0}', github.run_number), '08')
@@ -63,6 +68,7 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: write
+      actions: read
 
     steps:
       - uses: actions/checkout@v4
@@ -84,6 +90,8 @@ jobs:
           MODE: ${{ github.event.inputs.mode || 'run' }}
           FORCE: ${{ github.event.inputs.force || 'false' }}
           ARG: ${{ github.event.inputs.arg }}
+          RUN_EVENT: ${{ github.event.inputs.event }}
+          GH_TOKEN: ${{ github.token }}
         run: bash run.sh
 
       - name: Save
